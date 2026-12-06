@@ -44,15 +44,7 @@ export default async function MapPage({
         context={context}
         mode="map"
       />
-      <CoverageNote year={state.year} context={context} />
       <SearchForm label="Area or school search" value={state.query} />
-      {state.year !== ALL_YEARS && (
-        <p className="notice mb-4">
-          {located(filtered).length} of {filtered.length} result rows have
-          same-year map locations. Rows without a pin remain in the rankings and
-          school directory.
-        </p>
-      )}
       <MapExplorer
         key={`${state.year}-${state.query}-${state.sector}`}
         rows={filtered}
@@ -60,6 +52,14 @@ export default async function MapPage({
         query={state.query}
         searchArea={searchArea}
       />
+      {state.year !== ALL_YEARS && (
+        <p className="notice mb-4">
+          {located(filtered).length} of {filtered.length} result rows have
+          same-year map locations. Rows without a pin remain in the rankings and
+          school directory.
+        </p>
+      )}
+      <CoverageNote year={state.year} context={context} />
     </>
   );
 }
