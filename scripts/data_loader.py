@@ -6,6 +6,11 @@ from typing import Iterable
 
 import pandas as pd
 
+if __package__:
+    from .datavic_locations import load_locations, location_key
+else:
+    from datavic_locations import load_locations, location_key
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DATA = ROOT / "raw_data"
 OUTPUT = ROOT / "vce_school_results_analysis_dataset.csv"
@@ -30,6 +35,43 @@ STANDARDISED_COLUMN_NAMES = [
     "Percentage of study scores of 40 and over",
     "year",
 ]
+
+
+def get_2025_results() -> pd.DataFrame:
+    results_2025 = pd.read_excel(
+        RAW_DATA / "2025-SeniorSecondaryCompletionandAchievementInformation.xlsx",
+        skiprows=range(1, 11),
+        header=1,
+    )
+    results_2025["year"] = 2025
+    results_2025.rename(
+        columns={
+            "School": "School",
+            "Small School": "Small School",
+            "Locality": "Locality",
+            "Number of VCE, VCE Vocational Major (VM) studies and VCE VET programs at Units 3 and 4 level with enrolments ": "Number of VCE studies at unit 3-4 level taken up by students",
+            "Number of Vocational Education and Training (VET) certificates with enrolments": "Number of VET certificates with enrolments",
+            # This isn't strictly correct but will do
+            "Enrolment(s) in the\xa0International\xa0Baccalaureate (IB) Diploma": "Availability of International Baccalaureate (Diploma)",
+            "Number of students enrolled in at least one VCE or VCE Vocational Major (VM) study or VCE VET program at Units 3 and 4 level": "Number of students enrolled in at least one VCE unit at level 3-4",
+            "Number of students enrolled in a Vocational Education and Training (VET) certificate": "Number of students enrolled in a VET certificate",
+            "Number of students enrolled in the Victorian Certificate of Applied Learning (VCAL) at Intermediate level (2025 only)": "Number of students enrolled in VCAL",
+            "Percentage of VCE students applying for tertiary places through the Victorian Tertiary Admissions Centre (VTAC)": "Percentage of VCE students applying for tertiary places",
+            "Percentage of satisfactory VCE completions": "Percentage of satisfactory VCE completions",
+            "Number of students awarded the VCE (Baccalaureate)": "Number of students awarded the VCE (Baccalaureate)",
+            "Percentage of Vocational Education and Training (VET) units of competency completed": "Percentage of VET units of competency completed",
+            "Percentage of Victorian Certificate of Applied Learning (VCAL) units completed (2025 only)": "Percentage of VCAL units completed",
+            "Median VCE study score": "Median VCE study score",
+            "Percentage of study scores of 40 and over": "Percentage of study scores of 40 and over",
+            "year": "year",
+        },
+        inplace=True,
+    )
+
+    results_2025["Number of students enrolled in VCAL"] = None
+    results_2025["Percentage of VCAL units completed"] = None
+    results_2025["Adult School"] = None
+    return results_2025[STANDARDISED_COLUMN_NAMES]
 
 
 def get_results() -> pd.DataFrame:
@@ -156,40 +198,6 @@ def get_results() -> pd.DataFrame:
     results_2024["Adult School"] = None
     results_2024 = results_2024[STANDARDISED_COLUMN_NAMES]
 
-    results_2025 = pd.read_excel(
-        RAW_DATA / "2025-SeniorSecondaryCompletionandAchievementInformation.xlsx",
-        skiprows=range(1, 11),
-        header=1,
-    )
-    results_2025["year"] = 2025
-    results_2025.rename(
-        columns={
-            "School": "School",
-            "Small School": "Small School",
-            "Locality": "Locality",
-            "Number of VCE, VCE Vocational Major (VM) studies and VCE VET programs at Units 3 and 4 level with enrolments ": "Number of VCE studies at unit 3-4 level taken up by students",
-            "Number of Vocational Education and Training (VET) certificates with enrolments": "Number of VET certificates with enrolments",
-            # This isn't strictly correct but will do
-            "Enrolment(s) in the\xa0International\xa0Baccalaureate (IB) Diploma": "Availability of International Baccalaureate (Diploma)",
-            "Number of students enrolled in at least one VCE or VCE Vocational Major (VM) study or VCE VET program at Units 3 and 4 level": "Number of students enrolled in at least one VCE unit at level 3-4",
-            "Number of students enrolled in a Vocational Education and Training (VET) certificate": "Number of students enrolled in a VET certificate",
-            "Number of students enrolled in the Victorian Certificate of Applied Learning (VCAL) at Intermediate level (2025 only)": "Number of students enrolled in VCAL",
-            "Percentage of VCE students applying for tertiary places through the Victorian Tertiary Admissions Centre (VTAC)": "Percentage of VCE students applying for tertiary places",
-            "Percentage of satisfactory VCE completions": "Percentage of satisfactory VCE completions",
-            "Number of students awarded the VCE (Baccalaureate)": "Number of students awarded the VCE (Baccalaureate)",
-            "Percentage of Vocational Education and Training (VET) units of competency completed": "Percentage of VET units of competency completed",
-            "Percentage of Victorian Certificate of Applied Learning (VCAL) units completed (2025 only)": "Percentage of VCAL units completed",
-            "Median VCE study score": "Median VCE study score",
-            "Percentage of study scores of 40 and over": "Percentage of study scores of 40 and over",
-            "year": "year",
-        },
-        inplace=True,
-    )
-
-    results_2025["Number of students enrolled in VCAL"] = None
-    results_2025["Percentage of VCAL units completed"] = None
-    results_2025["Adult School"] = None
-    results_2025 = results_2025[STANDARDISED_COLUMN_NAMES]
 
     all_results = pd.concat(
         results2014_2017
@@ -201,7 +209,7 @@ def get_results() -> pd.DataFrame:
             results_2022,
             results_2023,
             results_2024,
-            results_2025,
+            get_2025_results(),
         ]
     )
 
@@ -278,6 +286,40 @@ def get_close_match(school_name: str, school_name_options: Iterable) -> str:
     return None
 
 
+def apply_2025_locations(results_df: pd.DataFrame) -> None:
+    # DataVic supplies coordinates only, not ACARA identities or profiles.
+    locations = load_locations(RAW_DATA / "datavic-school-locations-2025.csv")
+    recent = results_df["year"] == 2025
+    results_df.loc[recent, ["Latitude", "Longitude"]] = [
+        locations.get(location_key(name, town), (float("nan"), float("nan")))
+        for name, town in zip(results_df.loc[recent, "School"], results_df.loc[recent, "Locality"])
+    ]
+
+
+def refresh_2025_dataset() -> None:
+    """Rebuild 2025 only, retaining the checked-in older results verbatim."""
+    historical = pd.read_csv(OUTPUT, dtype=str, keep_default_na=False)
+    historical = historical[historical["year"] != "2025"]
+    crosswalk = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
+    recent = get_2025_results().merge(
+        crosswalk, left_on="School", right_on="vce_school_name",
+        how="left", validate="many_to_one",
+    )
+    # The checked-in 2025 workbook has no same-year ACARA profiles.
+    for column in ("ICSEA", "School Sector", "School Type", "Total Enrolments",
+                   "Teaching Staff", "Latitude", "Longitude"):
+        recent[column] = pd.Series(float("nan"), index=recent.index)
+    for column in ("Median VCE study score", "Percentage of study scores of 40 and over",
+                   "Percentage of satisfactory VCE completions",
+                   "Percentage of VCE students applying for tertiary places"):
+        recent[column] = pd.to_numeric(recent[column].replace({"-": None, "I/D": None})).astype(float)
+    apply_2025_locations(recent)
+    combined = pd.concat([historical, recent[historical.columns]], ignore_index=True)
+    combined.sort_values(["School", "year"], key=lambda c: c.astype(str), kind="stable").to_csv(
+        OUTPUT, index=False, lineterminator="\n"
+    )
+
+
 def create_analysis_dataset(save: bool = True):
     print("Collating VCE Results Files")
     results_df = get_results()
@@ -300,9 +342,16 @@ def create_analysis_dataset(save: bool = True):
     print("Joining school profile data to VCE results")
     joining_table = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
 
-    results_df = pd.merge(
-        results_df, joining_table, left_on="School", right_on="vce_school_name"
+    # Keep the historical export unchanged. Retain every 2025 result even
+    # when the ACARA name crosswalk has no entry.
+    older = results_df[results_df["year"] != 2025].merge(
+        joining_table, left_on="School", right_on="vce_school_name"
     )
+    recent = results_df[results_df["year"] == 2025].merge(
+        joining_table, left_on="School", right_on="vce_school_name",
+        how="left", validate="many_to_one",
+    )
+    results_df = pd.concat([older, recent], ignore_index=True)
     results_df = pd.merge(
         results_df,
         school_profile_df,
@@ -310,6 +359,8 @@ def create_analysis_dataset(save: bool = True):
         right_on=["ACARA SML ID", "Calendar Year"],
         how="left",
     )
+
+    apply_2025_locations(results_df)
 
     # TO-DO:
     # Double check where "Locality" doesn't equal "Suburb"
@@ -346,4 +397,10 @@ def create_analysis_dataset(save: bool = True):
 
 
 if __name__ == "__main__":
-    create_analysis_dataset()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh-2025", action="store_true")
+    if parser.parse_args().refresh_2025:
+        refresh_2025_dataset()
+    else:
+        create_analysis_dataset()

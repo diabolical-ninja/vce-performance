@@ -28,21 +28,19 @@ const rows = getRows();
 const base = rows[0];
 describe("published data contract", (): void => {
   it("loads every source row with all seven measures and dated coverage", async (): Promise<void> => {
-    expect(rows).toHaveLength(7007);
+    expect(rows).toHaveLength(7026);
     expect(yearsOf(rows)).toEqual([
       2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014,
     ]);
-    expect(directory(rows)).toHaveLength(744);
-    expect(rows.filter((r): boolean => r.year === 2025)).toHaveLength(588);
+    expect(directory(rows)).toHaveLength(763);
+    expect(rows.filter((r): boolean => r.year === 2025)).toHaveLength(607);
     expect(
       rows
         .filter((r): boolean => r.year === 2025)
-        .every(
-          (r): boolean => r.profileYear === null && r.locationYear === null,
-        ),
+        .every((r): boolean => r.profileYear === null),
     ).toBe(true);
     expect(new Set(rows.map((r): string => `${r.id}-${r.year}`)).size).toBe(
-      7007,
+      7026,
     );
     expect(getDataset().sourceSha256).toHaveLength(64);
     expect((await pageData(Promise.resolve({ year: "2024" }))).state.year).toBe(
@@ -156,7 +154,7 @@ describe("URL and data queries", (): void => {
           [2025],
         ),
       ),
-    ).toHaveLength(588);
+    ).toHaveLength(607);
   });
   it("uses competition ranking with alphabetical ties and includes the cutoff", (): void => {
     const scores = [40, 39, 38, 38, 37, 37, 36, null];
@@ -258,7 +256,7 @@ it("loads Python all-year summaries with per-measure coverage and ignores All on
     allYears: true,
     minimum: 50,
   });
-  expect(data.rows).toHaveLength(744);
+  expect(data.rows).toHaveLength(763);
   expect(data.state).toMatchObject({ year: ALL_YEARS, minimum: 50 });
   const aggregate = data.rows.find((row): boolean => row.id === base.id)!;
   expect(aggregate.aggregation?.counts.median).toBe(12);
