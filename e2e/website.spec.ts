@@ -123,7 +123,7 @@ test("directory, profiles, comparison selections and history survive search and 
   page,
 }): Promise<void> => {
   await page.goto("/schools");
-  await expect(page.locator("tbody tr")).toHaveCount(588);
+  await expect(page.locator("tbody tr")).toHaveCount(607);
   await page.getByLabel("School or suburb").fill("fitzroy");
   await page.getByRole("button", { name: "Apply search" }).click();
   await expect(page.locator("tbody tr").first()).toContainText("Academy");
@@ -352,7 +352,9 @@ test("map zooms suburb searches, follows the viewport, switches desktop views an
   await page.getByLabel("Results year").selectOption("all");
   await expect(list).toContainText("Mean over");
   await page.getByLabel("Results year").selectOption("2025");
-  await expect(page.getByText(/No same-year location coverage/)).toBeVisible();
+  await expect(
+    page.getByText(/395 of 607 result rows have same-year map locations/),
+  ).toBeVisible();
 });
 test("all years, methodology, downloads, 404s and fixed light mobile layout work", async ({
   page,
@@ -370,7 +372,7 @@ test("all years, methodology, downloads, 404s and fixed light mobile layout work
   }
   await page.goto("/about");
   await audit(page);
-  await expect(page.getByText(/7,007 source rows/)).toBeVisible();
+  await expect(page.getByText(/7,026 source rows/)).toBeVisible();
   expect(
     await page
       .locator("body")

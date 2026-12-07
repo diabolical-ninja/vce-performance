@@ -136,17 +136,19 @@ it("defaults the map to dated coverage and explains missing locations", async ()
   expect(screen.getByLabelText("Results year")).toHaveValue("2024");
   cleanup();
   render(await MapPage({ searchParams: Promise.resolve({ year: "2025" }) }));
-  expect(screen.getByText(/No same-year location coverage/)).toBeVisible();
+  expect(
+    screen.getByText(/395 of 607 result rows have same-year map locations/),
+  ).toBeVisible();
   cleanup();
   render(await MapPage({ searchParams: Promise.resolve({ year: "all" }) }));
   expect(screen.getByLabelText("Results year")).toHaveValue("all");
 });
 it("renders the methodology and serves the exact downloadable analytical CSV", async (): Promise<void> => {
   render(<AboutPage />);
-  expect(screen.getByText(/7,007 source rows/)).toBeVisible();
+  expect(screen.getByText(/7,026 source rows/)).toBeVisible();
   const response = GET();
   expect(response.headers.get("Content-Type")).toContain("text/csv");
-  expect((await response.text()).split("\n")).toHaveLength(7009);
+  expect((await response.text()).split("\n")).toHaveLength(7028);
 });
 it("provides the shell, loading, error recovery and not-found states", (): void => {
   const html = renderToStaticMarkup(

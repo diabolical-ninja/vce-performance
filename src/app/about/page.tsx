@@ -22,8 +22,8 @@ export default function AboutPage(): ReactElement {
             source rows from {years[years.length - 1]}–{years[0]}, represented
             as {directory(dataset.rows).length} exact school/name/locality
             identities. These are not a reconciled current-school or campus
-            count. School profile and coordinate fields end in 2024; 2025
-            results are still included.
+            count. School profiles end in 2024. The 2025 results have partial
+            same-year coordinate coverage, independent of profile availability.
           </p>
         </section>
         <section>
@@ -51,6 +51,12 @@ export default function AboutPage(): ReactElement {
               — school profiles and locations.
             </li>
             <li>
+              <a href="https://discover.data.vic.gov.au/dataset/school-locations-2025">
+                Victorian Department of Education school locations 2025
+              </a>{" "}
+              — coordinates only (CC BY 4.0).
+            </li>
+            <li>
               <a href="/data/download">Download the analytical CSV</a> — all
               source rows and seven measures.
             </li>
@@ -68,8 +74,10 @@ export default function AboutPage(): ReactElement {
             The Python ETL reads the source spreadsheets, standardises yearly
             columns and joins ACARA context using the manually maintained
             school-name crosswalk and the same year. Its existing inner join can
-            omit schools missing from that crosswalk. The website publishes that
-            analytical CSV without dropping any further source rows.
+            omit older schools missing from that crosswalk. All 2025 results are
+            kept. Coordinates for 2025 require a unique match on normalized
+            school name and locality; closed, primary-only and unmatched
+            candidates are not pinned.
           </p>
           <p className="mt-3">
             A deterministic ID uses the exact ACARA ID, source name and
@@ -85,8 +93,8 @@ export default function AboutPage(): ReactElement {
           <p className="mt-3">
             Results, profiles and coordinates each retain their actual source
             year. No verified dataset refresh timestamp is supplied, so none is
-            invented. The map defaults to the latest year with location coverage
-            and single-year views do not borrow older coordinates. All-years
+            invented. The map defaults to 2024 while 2025 coverage is partial.
+            Single-year views do not borrow older coordinates. All-years
             summaries use the latest recorded location and sector for each exact
             source identity, explicitly showing their dates alongside the
             averaging period.

@@ -68,15 +68,15 @@ npm run validate:full
 
 `validate` is the local/pre-commit gate: Python export and row-by-row reconciliation, 100% Vitest unit/component coverage, strict TypeScript, zero-warning lint, formatting, dead code, duplication, architecture and component complexity. Independent checks run with at most three concurrent processes; Vitest uses at most two workers. ESLint, Prettier and TypeScript reuse caches on repeat runs. Each stage and the total are timed. A failure stops new checks from starting while active checks finish reporting.
 
-`validate:full` is the required CI/release gate. It adds the production build (including TypeScript checking), desktop/mobile browser journeys, axe accessibility checks and an HTTP crawl of all 744 profiles. The viewport-independent crawl runs once; the browser journeys run on both viewports against production. The export runs once per gate, and the full gate uses the build's TypeScript check rather than checking twice. GitHub Actions runs the full gate; Husky runs the local gate. Use `npm run e2e` for development-server diagnostics and `npm run e2e:production` against an existing build.
+`validate:full` is the required CI/release gate. It adds the production build (including TypeScript checking), desktop/mobile browser journeys, axe accessibility checks and an HTTP crawl of all 763 profiles. The viewport-independent crawl runs once; the browser journeys run on both viewports against production. The export runs once per gate, and the full gate uses the build's TypeScript check rather than checking twice. GitHub Actions runs the full gate; Husky runs the local gate. Use `npm run e2e` for development-server diagnostics and `npm run e2e:production` against an existing build.
 
 The local target is under 10 seconds on warm runs, not a guaranteed cold-build budget. Server requests reuse the validated dataset until the exported file's modification time, change time or size changes.
 
 ## Coverage and interpretation
 
-The analytical CSV contains 7,007 rows across 2014–2025. The website preserves every row and all seven measures. Its 744 exact name/locality/ACARA identities are conservative source groupings, not a current-school count or a claim that renamed campuses have been reconciled.
+The analytical CSV contains 7,026 rows across 2014–2025. The website preserves every row and all seven measures. Its 763 exact name/locality/ACARA identities are conservative source groupings, not a current-school count or a claim that renamed campuses have been reconciled.
 
-2025 results lack same-year school profiles and coordinates. Context filters are disabled for that year; the map defaults to 2024. Missing values remain unavailable rather than becoming zero. Total enrolments are not VCE cohort counts; tertiary applications are not admissions. Read `/about` for complete definitions and caveats.
+2025 has 607 result rows, no same-year school profiles, and 395 conservative same-year map locations. The map defaults to 2024; select 2025 to see its partial coverage. Refresh the checked-in 2025 slice using `python scripts/data_loader.py --refresh-2025`. Missing values remain unavailable rather than becoming zero. Total enrolments are not VCE cohort counts; tertiary applications are not admissions. Read `/about` for complete definitions and caveats.
 
 Rankings defaults to All years, using Python-generated unweighted means of available annual observations. The mean of annual school medians is not a pooled student median. All-years map points use the latest recorded coordinates for each exact source identity and display the location date. See the [interaction revision](docs/design/interaction-revision.md).
 

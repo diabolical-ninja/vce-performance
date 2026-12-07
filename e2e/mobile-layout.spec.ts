@@ -74,6 +74,15 @@ test("mobile map exposes a useful map area and narrow controls do not overflow",
       .getByRole("link")
       .first(),
   ).toBeInViewport({ ratio: 1 });
+  await page.goto("/map?year=2025");
+  await expect(page.locator(".leaflet-interactive").first()).toBeAttached();
+  const recentBox = await map.boundingBox();
+  expect(recentBox).not.toBeNull();
+  expect(844 - recentBox!.y).toBeGreaterThanOrEqual(200);
+  await expect(
+    page.getByText(/395 of 607 result rows have same-year map locations/),
+  ).toBeVisible();
+  await noOverflow(page);
   for (const path of ["/", "/map", "/schools", "/compare"]) {
     await page.setViewportSize({ width: 320, height: 844 });
     await page.goto(path);

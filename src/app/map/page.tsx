@@ -18,11 +18,11 @@ export default async function MapPage({
   const dataset = getDataset(),
     rows = dataset.rows,
     params = await searchParams,
-    locationYears = yearsOf(
-      rows.filter((row): boolean => row.locationYear !== null),
+    profileYears = yearsOf(
+      rows.filter((row): boolean => row.profileYear !== null),
     );
   const state = readFilters(
-    { ...params, year: scalar(params.year, String(locationYears[0])) },
+    { ...params, year: scalar(params.year, "2024") },
     yearsOf(rows),
     { allYears: true },
   );
@@ -30,8 +30,8 @@ export default async function MapPage({
       state.year === ALL_YEARS ? dataset.allYears : rows,
       { ...state, query: "", minimum: 0 },
     ),
-    context = state.year === ALL_YEARS || locationYears.includes(state.year);
-  const searchArea = searchBounds(located(dataset.allYears), state.query);
+    context = state.year === ALL_YEARS || profileYears.includes(state.year);
+  const searchArea = searchBounds(located(filtered), state.query);
   return (
     <>
       <PageHeading
@@ -44,15 +44,7 @@ export default async function MapPage({
         context={context}
         mode="map"
       />
-      <CoverageNote year={state.year} context={context} />
       <SearchForm label="Area or school search" value={state.query} />
-      {!context && (
-        <p className="notice mb-4">
-          No same-year location coverage for {state.year}.{" "}
-          <a href="/map?year=2024">View the 2024 map</a>. Newer results are not
-          overlaid at unverified older locations.
-        </p>
-      )}
       <MapExplorer
         key={`${state.year}-${state.query}-${state.sector}`}
         rows={filtered}
@@ -60,6 +52,14 @@ export default async function MapPage({
         query={state.query}
         searchArea={searchArea}
       />
+      {state.year !== ALL_YEARS && (
+        <p className="notice mb-4">
+          {located(filtered).length} of {filtered.length} result rows have
+          same-year map locations. Rows without a pin remain in the rankings and
+          school directory.
+        </p>
+      )}
+      <CoverageNote year={state.year} context={context} />
     </>
   );
 }

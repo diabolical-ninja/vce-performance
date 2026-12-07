@@ -18,7 +18,7 @@ class WebsiteExportTests(unittest.TestCase):
             target = Path(folder) / "data.json"
             result = export(SOURCE, target)
             self.assertEqual(json.loads(target.read_text()), result)
-            self.assertEqual(len(result["rows"]), 7007)
+            self.assertEqual(len(result["rows"]), 7026)
             for index, (source, actual) in enumerate(zip(self.rows, result["rows"]), 2):
                 self.assertEqual(actual["sourceRow"], index)
                 self.assertEqual(actual["year"], int(source["year"]))
@@ -48,7 +48,7 @@ class WebsiteExportTests(unittest.TestCase):
         other = convert({**self.rows[0], "Locality": "OTHER"}, 3)
         self.assertNotEqual(first["id"], other["id"])
         self.assertEqual(first["profileYear"], 2014)
-        recent = next(row for row in self.rows if row["year"] == "2025")
+        recent = next(row for row in self.rows if row["year"] == "2025" and not row["Latitude"])
         self.assertIsNone(convert(recent, 4)["profileYear"])
         self.assertIsNone(convert(recent, 4)["locationYear"])
 
