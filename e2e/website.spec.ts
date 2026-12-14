@@ -7,6 +7,7 @@ import { formatValue, measureKeys, measures } from "../src/lib/measures";
 const rows = datasetSchema.parse(
   JSON.parse(readFileSync("data/website.json", "utf8")),
 ).rows;
+const yearCount = new Set(rows.map((row): number => row.year)).size;
 const latest = rows.filter((row): boolean => row.year === 2026);
 const academy = latest.find(
   (row): boolean => row.name === "Academy of Mary Immaculate",
@@ -272,7 +273,7 @@ test("comparison picker supports twelve schools, tooltips, persistent annual tab
   await page.getByRole("button", { name: "View annual data table" }).click();
   await expect(page.getByRole("group", { name: /Annual/ })).toBeVisible();
   await expect(page.getByRole("table").first().locator("tbody tr")).toHaveCount(
-    12,
+    yearCount,
   );
   await expect(
     page.getByRole("table").first().locator("tbody tr").first(),
@@ -286,7 +287,7 @@ test("comparison picker supports twelve schools, tooltips, persistent annual tab
     );
     await expect(
       page.getByRole("table").first().locator("tbody tr"),
-    ).toHaveCount(12);
+    ).toHaveCount(yearCount);
   }
   await page.getByLabel("Show full scale").check();
   await expect(page).toHaveURL(/scale=full/);
