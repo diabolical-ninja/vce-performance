@@ -18,7 +18,7 @@ class WebsiteExportTests(unittest.TestCase):
             target = Path(folder) / "data.json"
             result = export(SOURCE, target)
             self.assertEqual(json.loads(target.read_text()), result)
-            self.assertEqual(len(result["rows"]), 7026)
+            self.assertEqual(len(result["rows"]), 7640)
             for index, (source, actual) in enumerate(zip(self.rows, result["rows"]), 2):
                 self.assertEqual(actual["sourceRow"], index)
                 self.assertEqual(actual["year"], int(source["year"]))

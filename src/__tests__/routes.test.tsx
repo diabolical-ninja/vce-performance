@@ -145,10 +145,10 @@ it("defaults the map to dated coverage and explains missing locations", async ()
 });
 it("renders the methodology and serves the exact downloadable analytical CSV", async (): Promise<void> => {
   render(<AboutPage />);
-  expect(screen.getByText(/7,026 source rows/)).toBeVisible();
+  expect(screen.getByText(/7,640 source rows/)).toBeVisible();
   const response = GET();
   expect(response.headers.get("Content-Type")).toContain("text/csv");
-  expect((await response.text()).split("\n")).toHaveLength(7028);
+  expect((await response.text()).split("\n")).toHaveLength(7642);
 });
 it("provides the shell, loading, error recovery and not-found states", (): void => {
   const html = renderToStaticMarkup(

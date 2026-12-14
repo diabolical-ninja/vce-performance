@@ -28,19 +28,21 @@ const rows = getRows();
 const base = rows[0];
 describe("published data contract", (): void => {
   it("loads every source row with all seven measures and dated coverage", async (): Promise<void> => {
-    expect(rows).toHaveLength(7026);
+    expect(rows).toHaveLength(7640);
     expect(yearsOf(rows)).toEqual([
-      2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014,
+      2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
+      2014,
     ]);
-    expect(directory(rows)).toHaveLength(763);
+    expect(directory(rows)).toHaveLength(779);
     expect(rows.filter((r): boolean => r.year === 2025)).toHaveLength(607);
+    expect(rows.filter((r): boolean => r.year === 2026)).toHaveLength(614);
     expect(
       rows
-        .filter((r): boolean => r.year === 2025)
+        .filter((r): boolean => r.year >= 2025)
         .every((r): boolean => r.profileYear === null),
     ).toBe(true);
     expect(new Set(rows.map((r): string => `${r.id}-${r.year}`)).size).toBe(
-      7026,
+      7640,
     );
     expect(getDataset().sourceSha256).toHaveLength(64);
     expect((await pageData(Promise.resolve({ year: "2024" }))).state.year).toBe(
@@ -256,12 +258,12 @@ it("loads Python all-year summaries with per-measure coverage and ignores All on
     allYears: true,
     minimum: 50,
   });
-  expect(data.rows).toHaveLength(763);
+  expect(data.rows).toHaveLength(779);
   expect(data.state).toMatchObject({ year: ALL_YEARS, minimum: 50 });
   const aggregate = data.rows.find((row): boolean => row.id === base.id)!;
-  expect(aggregate.aggregation?.counts.median).toBe(12);
+  expect(aggregate.aggregation?.counts.median).toBe(13);
   expect(mapLabel(aggregate, "median")).toContain(
-    "Mean over 12 available years",
+    "Mean over 13 available years",
   );
   expect(mapLabel({ ...base, profileYear: null }, "median")).toContain(
     "profile unavailable",

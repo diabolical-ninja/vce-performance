@@ -74,6 +74,66 @@ def get_2025_results() -> pd.DataFrame:
     return results_2025[STANDARDISED_COLUMN_NAMES]
 
 
+def get_2026_results() -> pd.DataFrame:
+    results_2026 = pd.read_excel(
+        RAW_DATA / "2026-SeniorSecondaryCompletionandAchievementInformation.xlsx",
+        skiprows=range(1, 11),
+        header=1,
+    )
+    results_2026["year"] = 2026
+    results_2026.rename(
+        columns={
+            "School": "School",
+            "Small School": "Small School",
+            "Locality": "Locality",
+            "Number of VCE, VCE Vocational Major (VM) studies and VCE VET programs at Units 3 and 4 level with enrolments ": "Number of VCE studies at unit 3-4 level taken up by students",
+            "Number of Vocational Education and Training (VET) certificates with enrolments": "Number of VET certificates with enrolments",
+            # This isn't strictly correct but will do
+            "Enrolment(s) in the\xa0International\xa0Baccalaureate (IB) Diploma": "Availability of International Baccalaureate (Diploma)",
+            "Number of students enrolled in at least one VCE or VCE Vocational Major (VM) study or VCE VET program at Units 3 and 4 level": "Number of students enrolled in at least one VCE unit at level 3-4",
+            "Number of students enrolled in a Vocational Education and Training (VET) certificate": "Number of students enrolled in a VET certificate",
+            "Percentage of VCE students applying for tertiary places through the Victorian Tertiary Admissions Centre (VTAC)": "Percentage of VCE students applying for tertiary places",
+            "Percentage of satisfactory VCE completions": "Percentage of satisfactory VCE completions",
+            # 2026 removed parentheses around "Baccalaureate" in this header.
+            "Number of students awarded the VCE Baccalaureate": "Number of students awarded the VCE (Baccalaureate)",
+            "Percentage of Vocational Education and Training (VET) units of competency completed": "Percentage of VET units of competency completed",
+            "Median VCE study score": "Median VCE study score",
+            "Percentage of study scores of 40 and over": "Percentage of study scores of 40 and over",
+            "year": "year",
+        },
+        inplace=True,
+    )
+
+    results_2026["Number of students enrolled in VCAL"] = None
+    results_2026["Percentage of VCAL units completed"] = None
+    results_2026["Adult School"] = None
+
+    # The 2026 VCAA workbook lists both Adass Israel School campuses with
+    # locality ELSTERNWICK; the second row has "-" across all four VCE
+    # analysis metrics. Keep the row with populated metrics so (ACARA ID,
+    # School, Locality, year) remains unique for the lossless website export.
+    metric_cols = [
+        "Median VCE study score",
+        "Percentage of study scores of 40 and over",
+        "Percentage of VCE students applying for tertiary places",
+        "Percentage of satisfactory VCE completions",
+    ]
+    populated = (
+        results_2026[metric_cols]
+        .apply(lambda col: pd.to_numeric(col.replace({"-": None, "I/D": None}), errors="coerce"))
+        .notna()
+        .sum(axis=1)
+    )
+    results_2026 = (
+        results_2026.assign(_populated=populated)
+        .sort_values("_populated", ascending=False, kind="stable")
+        .drop_duplicates(subset=["School", "Locality"], keep="first")
+        .sort_index()
+        .drop(columns="_populated")
+    )
+    return results_2026[STANDARDISED_COLUMN_NAMES]
+
+
 def get_results() -> pd.DataFrame:
     """Read & join annual school results
 
@@ -210,6 +270,7 @@ def get_results() -> pd.DataFrame:
             results_2023,
             results_2024,
             get_2025_results(),
+            get_2026_results(),
         ]
     )
 
@@ -320,6 +381,29 @@ def refresh_2025_dataset() -> None:
     )
 
 
+def refresh_2026_dataset() -> None:
+    """Rebuild 2026 only, retaining the checked-in older results verbatim."""
+    historical = pd.read_csv(OUTPUT, dtype=str, keep_default_na=False)
+    historical = historical[historical["year"] != "2026"]
+    crosswalk = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
+    recent = get_2026_results().merge(
+        crosswalk, left_on="School", right_on="vce_school_name",
+        how="left", validate="many_to_one",
+    )
+    # The checked-in 2026 workbook has no same-year ACARA profiles or coordinates.
+    for column in ("ICSEA", "School Sector", "School Type", "Total Enrolments",
+                   "Teaching Staff", "Latitude", "Longitude"):
+        recent[column] = pd.Series(float("nan"), index=recent.index)
+    for column in ("Median VCE study score", "Percentage of study scores of 40 and over",
+                   "Percentage of satisfactory VCE completions",
+                   "Percentage of VCE students applying for tertiary places"):
+        recent[column] = pd.to_numeric(recent[column].replace({"-": None, "I/D": None})).astype(float)
+    combined = pd.concat([historical, recent[historical.columns]], ignore_index=True)
+    combined.sort_values(["School", "year"], key=lambda c: c.astype(str), kind="stable").to_csv(
+        OUTPUT, index=False, lineterminator="\n"
+    )
+
+
 def create_analysis_dataset(save: bool = True):
     print("Collating VCE Results Files")
     results_df = get_results()
@@ -342,12 +426,12 @@ def create_analysis_dataset(save: bool = True):
     print("Joining school profile data to VCE results")
     joining_table = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
 
-    # Keep the historical export unchanged. Retain every 2025 result even
+    # Keep the historical export unchanged. Retain every 2025+ result even
     # when the ACARA name crosswalk has no entry.
-    older = results_df[results_df["year"] != 2025].merge(
+    older = results_df[results_df["year"] < 2025].merge(
         joining_table, left_on="School", right_on="vce_school_name"
     )
-    recent = results_df[results_df["year"] == 2025].merge(
+    recent = results_df[results_df["year"] >= 2025].merge(
         joining_table, left_on="School", right_on="vce_school_name",
         how="left", validate="many_to_one",
     )
@@ -400,7 +484,11 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh-2025", action="store_true")
-    if parser.parse_args().refresh_2025:
+    parser.add_argument("--refresh-2026", action="store_true")
+    args = parser.parse_args()
+    if args.refresh_2025:
         refresh_2025_dataset()
+    elif args.refresh_2026:
+        refresh_2026_dataset()
     else:
         create_analysis_dataset()
