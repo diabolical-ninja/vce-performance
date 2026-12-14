@@ -7,7 +7,7 @@ import { formatValue, measureKeys, measures } from "../src/lib/measures";
 const rows = datasetSchema.parse(
   JSON.parse(readFileSync("data/website.json", "utf8")),
 ).rows;
-const latest = rows.filter((row): boolean => row.year === 2025);
+const latest = rows.filter((row): boolean => row.year === 2026);
 const academy = latest.find(
   (row): boolean => row.name === "Academy of Mary Immaculate",
 )!;
@@ -61,9 +61,9 @@ test("rankings load immediately, use exact source values, include ties and handl
       .locator("..")
       .evaluate((element): number => element.getBoundingClientRect().height),
   ).toBeLessThan(110);
-  await page.getByLabel("Results year").selectOption("2025");
+  await page.getByLabel("Results year").selectOption("2026");
   await expect(page.getByRole("table")).toHaveAccessibleName(
-    "Median study score rankings · 2025",
+    "Median study score rankings · 2026",
   );
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "VCE school rankings",
@@ -123,7 +123,7 @@ test("directory, profiles, comparison selections and history survive search and 
   page,
 }): Promise<void> => {
   await page.goto("/schools");
-  await expect(page.locator("tbody tr")).toHaveCount(607);
+  await expect(page.locator("tbody tr")).toHaveCount(614);
   await page.getByLabel("School or suburb").fill("fitzroy");
   await page.getByRole("button", { name: "Apply search" }).click();
   await expect(page.locator("tbody tr").first()).toContainText("Academy");
@@ -133,7 +133,7 @@ test("directory, profiles, comparison selections and history survive search and 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     academy.name,
   );
-  await expect(page.getByText(/No 2025 profile is available/)).toBeVisible();
+  await expect(page.getByText(/No 2026 profile is available/)).toBeVisible();
   await page
     .getByRole("button", {
       name: `${academy.name} · 2024 · Median study score: 32`,
@@ -365,14 +365,14 @@ test("all years, methodology, downloads, 404s and fixed light mobile layout work
     errors.push(error.message);
   });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  for (let year = 2014; year <= 2025; year++) {
+  for (let year = 2014; year <= 2026; year++) {
     await page.goto(`/?year=${year}`);
     await expect(page.getByRole("table")).toBeVisible();
     await expect(page.getByLabel("Results year")).toHaveValue(String(year));
   }
   await page.goto("/about");
   await audit(page);
-  await expect(page.getByText(/7,026 source rows/)).toBeVisible();
+  await expect(page.getByText(/7,640 source rows/)).toBeVisible();
   expect(
     await page
       .locator("body")

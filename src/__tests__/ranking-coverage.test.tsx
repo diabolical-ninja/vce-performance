@@ -129,19 +129,19 @@ it("shows Albert Park's main coverage beside its result and only completion's ex
       entries={[{ row, rank: 1 }]}
       measure="median"
       year={ALL_YEARS}
-      latestYear={2025}
+      latestYear={2026}
     />,
   );
   const cells = screen.getAllByRole("cell");
   expect(
-    within(cells[2]).getByText(/Mean · 2014–2025 · 12 years/),
+    within(cells[2]).getByText(/Mean · 2014–2026 · 13 years/),
   ).toBeVisible();
   for (const cell of cells.slice(3, 4)) {
     expect(
       within(cell).queryByText(/Available years:/),
     ).not.toBeInTheDocument();
   }
-  expect(within(cells[4]).getByText(/2016–2025 · 10 years/)).toBeVisible();
+  expect(within(cells[4]).getByText(/2016–2026 · 11 years/)).toBeVisible();
 });
 
 it("keeps Bialik source identities separate and identifies only the older record as historical", (): void => {
@@ -157,7 +157,7 @@ it("keeps Bialik source identities separate and identifies only the older record
       }))}
       measure="median"
       year={ALL_YEARS}
-      latestYear={2025}
+      latestYear={2026}
     />,
   );
   const historical = screen.getByText("hawthorn east").closest("tr")!;
@@ -167,7 +167,7 @@ it("keeps Bialik source identities separate and identifies only the older record
   ).toBeGreaterThan(0);
   expect(within(historical).getByText(/Historical record/)).toBeVisible();
   expect(
-    within(current).getAllByText(/2020–2025 · 6 years/).length,
+    within(current).getAllByText(/2020–2026 · 7 years/).length,
   ).toBeGreaterThan(0);
   expect(
     within(current).queryByText(/Historical record/),

@@ -30,7 +30,7 @@ test("the Bialik comparison shows both histories with readable axes at every wid
       )
       .toBeLessThan(1);
     await expect(svg.getByText("2014", { exact: true })).toBeVisible();
-    await expect(svg.getByText("2025", { exact: true })).toBeVisible();
+    await expect(svg.getByText("2026", { exact: true })).toBeVisible();
     const geometry = await svg.evaluate((element: SVGSVGElement) => {
       const bounds = element.getBoundingClientRect();
       const labels = [...element.querySelectorAll("text")];
@@ -66,8 +66,8 @@ test("the Bialik comparison shows both histories with readable axes at every wid
     expect(geometry.pointsInside).toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  const latest = rows.find((row): boolean => row.year === 2025)!;
-  const label = `${latest.name} · 2025 · Median study score: ${formatValue(latest.median, "median")}`;
+  const latest = rows.find((row): boolean => row.year === 2026)!;
+  const label = `${latest.name} · 2026 · Median study score: ${formatValue(latest.median, "median")}`;
   const point = chart.getByRole("button", { name: label, exact: true });
   await point.focus();
   await expect(page.getByRole("tooltip")).toHaveText(label);
@@ -82,7 +82,7 @@ test("the Bialik comparison shows both histories with readable axes at every wid
   else await point.hover();
   await expect(page.getByRole("tooltip")).toHaveText(label);
   const table = page.getByRole("table");
-  await expect(table.locator("tbody tr")).toHaveCount(12);
+  await expect(table.locator("tbody tr")).toHaveCount(13);
   await expect(table.locator("tbody tr").first()).toContainText(
     formatValue(latest.median, "median"),
   );
