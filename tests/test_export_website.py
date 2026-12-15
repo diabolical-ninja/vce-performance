@@ -48,7 +48,10 @@ class WebsiteExportTests(unittest.TestCase):
         other = convert({**self.rows[0], "Locality": "OTHER"}, 3)
         self.assertNotEqual(first["id"], other["id"])
         self.assertEqual(first["profileYear"], 2014)
-        recent = next(row for row in self.rows if row["year"] == "2025" and not row["Latitude"])
+        recent = next(
+            row for row in self.rows
+            if row["year"] == "2025" and not row["Latitude"] and not row["School Sector"]
+        )
         self.assertIsNone(convert(recent, 4)["profileYear"])
         self.assertIsNone(convert(recent, 4)["locationYear"])
 

@@ -41,7 +41,11 @@ it("renders independent rankings, missing context and absent measures server-sid
   cleanup();
   render(
     await RankingsPage({
-      searchParams: Promise.resolve({ year: "2025", measure: "icsea" }),
+      searchParams: Promise.resolve({
+        year: "2025",
+        measure: "icsea",
+        minimum: "99999",
+      }),
     }),
   );
   expect(screen.getByText("No available results")).toBeVisible();
@@ -133,11 +137,11 @@ it("renders valid historical profiles, source dates, unknown IDs and metadata", 
 });
 it("defaults the map to dated coverage and explains missing locations", async (): Promise<void> => {
   render(await MapPage({ searchParams: Promise.resolve({ q: "Fitzroy" }) }));
-  expect(screen.getByLabelText("Results year")).toHaveValue("2024");
+  expect(screen.getByLabelText("Results year")).toHaveValue("2026");
   cleanup();
   render(await MapPage({ searchParams: Promise.resolve({ year: "2025" }) }));
   expect(
-    screen.getByText(/395 of 607 result rows have same-year map locations/),
+    screen.getByText(/582 of 607 result rows have same-year map locations/),
   ).toBeVisible();
   cleanup();
   render(await MapPage({ searchParams: Promise.resolve({ year: "all" }) }));

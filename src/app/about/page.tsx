@@ -22,9 +22,11 @@ export default function AboutPage(): ReactElement {
             source rows from {years[years.length - 1]}–{years[0]}, represented
             as {directory(dataset.rows).length} exact school/name/locality
             identities. These are not a reconciled current-school or campus
-            count. School profiles end in 2024. The 2025 results have partial
-            same-year coordinate coverage, independent of profile availability;
-            2026 results have no same-year profiles or coordinates yet.
+            count. School profiles and locations now extend through 2026 from
+            ACARA, with 2025 DataVic coordinates retained only as a fallback
+            where same-year ACARA locations are unavailable. Some providers
+            (such as TAFE institutes and adult-education campuses) do not have
+            ACARA school profiles.
           </p>
         </section>
         <section>
@@ -76,9 +78,11 @@ export default function AboutPage(): ReactElement {
             columns and joins ACARA context using the manually maintained
             school-name crosswalk and the same year. Its existing inner join can
             omit older schools missing from that crosswalk. All 2025 and 2026
-            results are kept. Coordinates for 2025 require a unique match on
-            normalized school name and locality; closed, primary-only and
-            unmatched candidates are not pinned.
+            results are kept even where a provider has no ACARA crosswalk entry.
+            Where same-year ACARA coordinates are unavailable for a 2025 result,
+            DataVic fallback coordinates require a unique match on normalized
+            school name and locality; closed, primary-only and unmatched
+            candidates are not pinned.
           </p>
           <p className="mt-3">
             A deterministic ID uses the exact ACARA ID, source name and
@@ -94,11 +98,11 @@ export default function AboutPage(): ReactElement {
           <p className="mt-3">
             Results, profiles and coordinates each retain their actual source
             year. No verified dataset refresh timestamp is supplied, so none is
-            invented. The map defaults to 2024 while newer location coverage is
-            partial or unavailable. Single-year views do not borrow older
-            coordinates. All-years summaries use the latest recorded location
-            and sector for each exact source identity, explicitly showing their
-            dates alongside the averaging period.
+            invented. The map defaults to 2026 using same-year ACARA locations.
+            Single-year views do not borrow older coordinates. All-years
+            summaries use the latest recorded location and sector for each exact
+            source identity, explicitly showing their dates alongside the
+            averaging period.
           </p>
           <p className="mt-3 break-all text-xs">
             Analytical CSV SHA-256: <code>{dataset.sourceSha256}</code>

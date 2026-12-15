@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/button";
 import { Filters } from "@/components/filters";
+import { CoverageNote } from "@/components/coverage-note";
 import { SearchForm } from "@/components/search-form";
 import { Brand, Navigation, CarryLink } from "@/components/navigation";
 import { SchoolPicker } from "@/components/school-picker";
@@ -114,6 +115,16 @@ it("exposes all filter modes and retains URL state on changes", (): void => {
       state={state}
       years={[2025, 2024]}
       context={false}
+      mode="rankings"
+    />,
+  );
+  expect(screen.getByText(/Sector unavailable/)).toBeVisible();
+  expect(screen.getByText(/Enrolments unavailable/)).toBeVisible();
+  rerender(
+    <Filters
+      state={state}
+      years={[2025, 2024]}
+      context={false}
       mode="schools"
     />,
   );
@@ -128,6 +139,10 @@ it("exposes all filter modes and retains URL state on changes", (): void => {
     target: { value: "staff" },
   });
   expect(window.location.search).toContain("measure=staff");
+  rerender(<CoverageNote year={2027} context={false} />);
+  expect(
+    screen.getByText(/Sector and enrolment filters are unavailable for 2027/),
+  ).toBeVisible();
 });
 it("preserves hidden search parameters and supports a disabled enrolment filter", (): void => {
   navigate("/?q=old&schools=a");

@@ -40,13 +40,13 @@ class DataVicLocationTests(unittest.TestCase):
                 for row in csv.DictReader(handle) if row["year"] == "2025"
             }
         self.assertEqual(len(rows), 607)
-        self.assertEqual(sum(bool(row["Latitude"] and row["Longitude"]) for row in rows.values()), 395)
+        self.assertEqual(sum(bool(row["Latitude"] and row["Longitude"]) for row in rows.values()), 582)
         for locality in ("NARRE WARREN", "FRANKSTON"):
             row = rows["Foundation College", locality]
             self.assertEqual((row["Latitude"], row["Longitude"]), ("", ""))
         kyneton = rows["Kyneton High School", "KYNETON"]
-        self.assertEqual((kyneton["Latitude"], kyneton["Longitude"]), ("-37.25132966", "144.4581707"))
-        self.assertEqual(kyneton["School Sector"], "")
-        first = rows["St Joseph's College", "ECHUCA"]
-        second = rows["St Joseph's College", "FERNTREE GULLY"]
-        self.assertNotEqual(first["Latitude"], second["Latitude"])
+        self.assertEqual(kyneton["School Sector"], "Government")
+        self.assertTrue(bool(kyneton["Latitude"] and kyneton["Longitude"]))
+        fallback = rows["St Francis Catholic College", "MELTON"]
+        self.assertEqual(fallback["School Sector"], "")
+        self.assertTrue(bool(fallback["Latitude"] and fallback["Longitude"]))

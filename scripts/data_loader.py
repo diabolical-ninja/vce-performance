@@ -291,8 +291,8 @@ def get_results() -> pd.DataFrame:
 
 def get_vic_school_profiles() -> pd.DataFrame:
     # School Profile information
-    xls = pd.ExcelFile(RAW_DATA / "School Profile 2008-2024.xlsx")
-    school_profile_df = pd.read_excel(xls, "SchoolProfile 2008-2024")
+    xls = pd.ExcelFile(RAW_DATA / "School Profile 2008-2026.xlsx")
+    school_profile_df = pd.read_excel(xls, "SchoolProfile 2008-2026")
 
     # Filter School Profile data to Vic Only for this analysis
     # And get rid of most of the columns as they're not needed
@@ -315,28 +315,24 @@ def get_vic_school_profiles() -> pd.DataFrame:
     ][wanted_cols]
 
 
+def _read_vic_location_sheet(filename: str, sheet_name: str) -> pd.DataFrame:
+    xls = pd.ExcelFile(RAW_DATA / filename)
+    df = pd.read_excel(xls, sheet_name)
+    wanted_cols = ["Calendar Year", "ACARA SML ID", "Latitude", "Longitude"]
+    return df[(df["State"] == "VIC") & (df["School Type"] != "Primary")][wanted_cols]
+
+
 def get_vic_school_locations() -> pd.DataFrame:
     # School Location Information
-    xls_2008_2023 = pd.ExcelFile(RAW_DATA / "school-location-2008-2023.xlsx")
-    school_locations_df_2008_2023 = pd.read_excel(
-        xls_2008_2023, "SchoolLocations 2008-2023"
+    return pd.concat(
+        [
+            _read_vic_location_sheet("school-location-2008-2023.xlsx", "SchoolLocations 2008-2023"),
+            _read_vic_location_sheet("School Location 2024.xlsx", "SchoolLocations 2024"),
+            _read_vic_location_sheet("School Location 2025.xlsx", "SchoolLocations 2025"),
+            _read_vic_location_sheet("School Location 2026.xlsx", "SchoolLocations 2026"),
+        ],
+        ignore_index=True,
     )
-
-    xls_2024 = pd.ExcelFile(RAW_DATA / "School Location 2024.xlsx")
-    school_locations_df_2024 = pd.read_excel(xls_2024, "SchoolLocations 2024")
-
-    school_locations_df = pd.concat(
-        [school_locations_df_2008_2023, school_locations_df_2024]
-    )
-
-    # Filter School Profile data to Vic Only for this analysis
-    # And get rid of most of the columns as they're not needed
-    wanted_cols = ["Calendar Year", "ACARA SML ID", "Latitude", "Longitude"]
-
-    return school_locations_df[
-        (school_locations_df["State"] == "VIC")
-        & (school_locations_df["School Type"] != "Primary")
-    ][wanted_cols]
 
 
 def get_close_match(school_name: str, school_name_options: Iterable) -> str:
@@ -348,59 +344,78 @@ def get_close_match(school_name: str, school_name_options: Iterable) -> str:
 
 
 def apply_2025_locations(results_df: pd.DataFrame) -> None:
-    # DataVic supplies coordinates only, not ACARA identities or profiles.
+    # DataVic supplies fallback coordinates only where same-year ACARA locations
+    # are unavailable; ACARA same-year locations take precedence.
     locations = load_locations(RAW_DATA / "datavic-school-locations-2025.csv")
-    recent = results_df["year"] == 2025
-    results_df.loc[recent, ["Latitude", "Longitude"]] = [
+    missing = (results_df["year"] == 2025) & (
+        results_df["Latitude"].isna() | results_df["Longitude"].isna()
+    )
+    if not missing.any():
+        return
+    results_df.loc[missing, ["Latitude", "Longitude"]] = [
         locations.get(location_key(name, town), (float("nan"), float("nan")))
-        for name, town in zip(results_df.loc[recent, "School"], results_df.loc[recent, "Locality"])
+        for name, town in zip(results_df.loc[missing, "School"], results_df.loc[missing, "Locality"])
     ]
 
 
-def refresh_2025_dataset() -> None:
+def _refresh_recent_dataset(
+    year: int,
+    results_df: pd.DataFrame,
+    location_file: str,
+    location_sheet: str,
+    profiles: pd.DataFrame | None = None,
+) -> None:
+    """Rebuild a single recent year, retaining the checked-in older results verbatim."""
+    historical = pd.read_csv(OUTPUT, dtype=str, keep_default_na=False)
+    historical = historical[historical["year"] != str(year)]
+    crosswalk = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
+    recent = results_df.merge(
+        crosswalk, left_on="School", right_on="vce_school_name",
+        how="left", validate="many_to_one",
+    )
+    profile_df = profiles if profiles is not None else get_vic_school_profiles()
+    profile_yr = profile_df[profile_df["Calendar Year"] == year]
+    location_yr = _read_vic_location_sheet(location_file, location_sheet)
+    context = profile_yr.merge(
+        location_yr, on=["ACARA SML ID", "Calendar Year"], how="outer"
+    )
+    recent = recent.merge(
+        context,
+        left_on=["ACARA SML ID", "year"],
+        right_on=["ACARA SML ID", "Calendar Year"],
+        how="left",
+    )
+    for column in ("Median VCE study score", "Percentage of study scores of 40 and over",
+                   "Percentage of satisfactory VCE completions",
+                   "Percentage of VCE students applying for tertiary places"):
+        recent[column] = pd.to_numeric(recent[column].replace({"-": None, "I/D": None})).astype(float)
+    if year == 2025:
+        apply_2025_locations(recent)
+    combined = pd.concat([historical, recent[historical.columns]], ignore_index=True)
+    combined.sort_values(["School", "year"], key=lambda c: c.astype(str), kind="stable").to_csv(
+        OUTPUT, index=False, lineterminator="\n"
+    )
+
+
+def refresh_2025_dataset(profiles: pd.DataFrame | None = None) -> None:
     """Rebuild 2025 only, retaining the checked-in older results verbatim."""
-    historical = pd.read_csv(OUTPUT, dtype=str, keep_default_na=False)
-    historical = historical[historical["year"] != "2025"]
-    crosswalk = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
-    recent = get_2025_results().merge(
-        crosswalk, left_on="School", right_on="vce_school_name",
-        how="left", validate="many_to_one",
-    )
-    # The checked-in 2025 workbook has no same-year ACARA profiles.
-    for column in ("ICSEA", "School Sector", "School Type", "Total Enrolments",
-                   "Teaching Staff", "Latitude", "Longitude"):
-        recent[column] = pd.Series(float("nan"), index=recent.index)
-    for column in ("Median VCE study score", "Percentage of study scores of 40 and over",
-                   "Percentage of satisfactory VCE completions",
-                   "Percentage of VCE students applying for tertiary places"):
-        recent[column] = pd.to_numeric(recent[column].replace({"-": None, "I/D": None})).astype(float)
-    apply_2025_locations(recent)
-    combined = pd.concat([historical, recent[historical.columns]], ignore_index=True)
-    combined.sort_values(["School", "year"], key=lambda c: c.astype(str), kind="stable").to_csv(
-        OUTPUT, index=False, lineterminator="\n"
+    _refresh_recent_dataset(
+        2025,
+        get_2025_results(),
+        "School Location 2025.xlsx",
+        "SchoolLocations 2025",
+        profiles=profiles,
     )
 
 
-def refresh_2026_dataset() -> None:
+def refresh_2026_dataset(profiles: pd.DataFrame | None = None) -> None:
     """Rebuild 2026 only, retaining the checked-in older results verbatim."""
-    historical = pd.read_csv(OUTPUT, dtype=str, keep_default_na=False)
-    historical = historical[historical["year"] != "2026"]
-    crosswalk = pd.read_csv(RAW_DATA / "school_name_joining_keys.csv")
-    recent = get_2026_results().merge(
-        crosswalk, left_on="School", right_on="vce_school_name",
-        how="left", validate="many_to_one",
-    )
-    # The checked-in 2026 workbook has no same-year ACARA profiles or coordinates.
-    for column in ("ICSEA", "School Sector", "School Type", "Total Enrolments",
-                   "Teaching Staff", "Latitude", "Longitude"):
-        recent[column] = pd.Series(float("nan"), index=recent.index)
-    for column in ("Median VCE study score", "Percentage of study scores of 40 and over",
-                   "Percentage of satisfactory VCE completions",
-                   "Percentage of VCE students applying for tertiary places"):
-        recent[column] = pd.to_numeric(recent[column].replace({"-": None, "I/D": None})).astype(float)
-    combined = pd.concat([historical, recent[historical.columns]], ignore_index=True)
-    combined.sort_values(["School", "year"], key=lambda c: c.astype(str), kind="stable").to_csv(
-        OUTPUT, index=False, lineterminator="\n"
+    _refresh_recent_dataset(
+        2026,
+        get_2026_results(),
+        "School Location 2026.xlsx",
+        "SchoolLocations 2026",
+        profiles=profiles,
     )
 
 
@@ -486,9 +501,11 @@ if __name__ == "__main__":
     parser.add_argument("--refresh-2025", action="store_true")
     parser.add_argument("--refresh-2026", action="store_true")
     args = parser.parse_args()
-    if args.refresh_2025:
-        refresh_2025_dataset()
-    elif args.refresh_2026:
-        refresh_2026_dataset()
+    if args.refresh_2025 or args.refresh_2026:
+        profiles = get_vic_school_profiles()
+        if args.refresh_2025:
+            refresh_2025_dataset(profiles=profiles)
+        if args.refresh_2026:
+            refresh_2026_dataset(profiles=profiles)
     else:
         create_analysis_dataset()
