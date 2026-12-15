@@ -70,7 +70,10 @@ test("rankings load immediately, use exact source values, include ties and handl
     "VCE school rankings",
   );
   const sorted = latest
-    .filter((r): boolean => r.median !== null)
+    .filter(
+      (r): boolean =>
+        r.median !== null && r.enrolments !== null && r.enrolments >= 50,
+    )
     .sort(
       (a, b): number =>
         Number(b.median) - Number(a.median) || a.name.localeCompare(b.name),
@@ -84,14 +87,7 @@ test("rankings load immediately, use exact source values, include ties and handl
   await expect(
     page.locator("tbody tr").first().locator("td").nth(2),
   ).toHaveText(formatValue(expected[0].median, "median"));
-  await expect(
-    page.getByRole("combobox", { name: "Sector", exact: true }),
-  ).toBeDisabled();
   await audit(page);
-  await page.getByLabel("Rank by").selectOption("icsea");
-  await expect(page.getByText("No available results")).toBeVisible();
-  await page.getByRole("link", { name: "View 2024 results" }).click();
-  await expect(page.getByLabel("Results year")).toHaveValue("2024");
   if (
     (await page
       .locator("details")
@@ -109,7 +105,7 @@ test("rankings load immediately, use exact source values, include ties and handl
   for (const measure of measureKeys) {
     await page.getByLabel("Rank by").selectOption(measure);
     await expect(page.getByRole("table")).toHaveAccessibleName(
-      `${measures[measure].label} rankings · 2024`,
+      `${measures[measure].label} rankings · 2026`,
     );
     await expect(page.getByRole("table")).toBeVisible();
     await expect(
@@ -119,6 +115,8 @@ test("rankings load immediately, use exact source values, include ties and handl
   await page.getByLabel("Minimum total school enrolments").fill("99999");
   await page.getByRole("button", { name: "Apply filter" }).click();
   await expect(page.getByText("No available results")).toBeVisible();
+  await page.getByRole("link", { name: "View 2026 results" }).click();
+  await expect(page.getByLabel("Results year")).toHaveValue("2026");
 });
 test("directory, profiles, comparison selections and history survive search and navigation", async ({
   page,
@@ -134,7 +132,7 @@ test("directory, profiles, comparison selections and history survive search and 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     academy.name,
   );
-  await expect(page.getByText(/No 2026 profile is available/)).toBeVisible();
+  await expect(page.getByText(/^ACARA school profile/)).toContainText("2026");
   await page
     .getByRole("button", {
       name: `${academy.name} · 2024 · Median study score: 32`,
@@ -306,7 +304,7 @@ test("map zooms suburb searches, follows the viewport, switches desktop views an
     route.abort(),
   );
   await page.goto("/map?q=fitzroy");
-  await expect(page.getByLabel("Results year")).toHaveValue("2024");
+  await expect(page.getByLabel("Results year")).toHaveValue("2026");
   await expect(page.locator(".leaflet-interactive").first()).toBeAttached();
   await expect(page.getByText(/Map tiles could not be loaded/)).toBeVisible();
   const list = page.getByRole("region", { name: "Schools in this area" });
@@ -318,7 +316,7 @@ test("map zooms suburb searches, follows the viewport, switches desktop views an
     names.some((name): boolean =>
       rows.some(
         (row): boolean =>
-          row.year === 2024 && row.name === name && row.locality !== "FITZROY",
+          row.year === 2026 && row.name === name && row.locality !== "FITZROY",
       ),
     ),
   ).toBe(true);
@@ -332,7 +330,7 @@ test("map zooms suburb searches, follows the viewport, switches desktop views an
   await page.getByRole("heading", { level: 1 }).click();
   await expect(
     page.getByRole("region", { name: "Schools in this area" }),
-  ).toContainText("Results 2024 · Location 2024");
+  ).toContainText("Results 2026 · Location 2026");
   await audit(page);
   await page.getByRole("button", { name: "Show list", exact: true }).click();
   await expect(
@@ -354,7 +352,7 @@ test("map zooms suburb searches, follows the viewport, switches desktop views an
   await expect(list).toContainText("Mean over");
   await page.getByLabel("Results year").selectOption("2025");
   await expect(
-    page.getByText(/395 of 607 result rows have same-year map locations/),
+    page.getByText(/582 of 607 result rows have same-year map locations/),
   ).toBeVisible();
 });
 test("all years, methodology, downloads, 404s and fixed light mobile layout work", async ({

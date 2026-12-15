@@ -80,7 +80,7 @@ test("mobile map exposes a useful map area and narrow controls do not overflow",
   expect(recentBox).not.toBeNull();
   expect(844 - recentBox!.y).toBeGreaterThanOrEqual(200);
   await expect(
-    page.getByText(/395 of 607 result rows have same-year map locations/),
+    page.getByText(/582 of 607 result rows have same-year map locations/),
   ).toBeVisible();
   await noOverflow(page);
   for (const path of ["/", "/map", "/schools", "/compare"]) {

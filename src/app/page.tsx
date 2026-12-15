@@ -62,9 +62,9 @@ export default async function RankingsPage({
           <CarryLink
             className="mt-3 inline-block"
             href="/"
-            updates={{ year: "2024", sector: "", minimum: "" }}
+            updates={{ year: "2026", sector: "", minimum: "" }}
           >
-            View 2024 results
+            View 2026 results
           </CarryLink>
         </div>
       )}

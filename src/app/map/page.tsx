@@ -22,7 +22,7 @@ export default async function MapPage({
       rows.filter((row): boolean => row.profileYear !== null),
     );
   const state = readFilters(
-    { ...params, year: scalar(params.year, "2024") },
+    { ...params, year: scalar(params.year, "2026") },
     yearsOf(rows),
     { allYears: true },
   );

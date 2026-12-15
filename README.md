@@ -76,7 +76,7 @@ The local target is under 10 seconds on warm runs, not a guaranteed cold-build b
 
 The analytical CSV contains 7,640 rows across 2014–2026. The website preserves every row and all seven measures. Its 779 exact name/locality/ACARA identities are conservative source groupings, not a current-school count or a claim that renamed campuses have been reconciled.
 
-2025 has 607 result rows, no same-year school profiles, and 395 conservative same-year map locations. 2026 has 614 result rows (deduplicated from 615 raw rows where one duplicate campus row had no VCE metrics) and no same-year school profiles or map locations yet. The map defaults to 2024; select 2025 to see its partial coverage. Refresh the checked-in 2025 or 2026 slice using `python scripts/data_loader.py --refresh-2025` or `--refresh-2026`. Missing values remain unavailable rather than becoming zero. Total enrolments are not VCE cohort counts; tertiary applications are not admissions. Read `/about` for complete definitions and caveats.
+2025 has 607 result rows, 576 same-year ACARA school profiles and 582 same-year map locations (580 ACARA 2025 locations plus 2 DataVic 2025 fallbacks). 2026 has 614 result rows (deduplicated from 615 raw rows where one duplicate campus row had no VCE metrics), 580 same-year ACARA school profiles and 584 same-year ACARA map locations. The map defaults to 2026. Refresh the checked-in 2025 or 2026 slice using `python scripts/data_loader.py --refresh-2025` or `--refresh-2026` (or pass both flags together). Missing values remain unavailable rather than becoming zero. Total enrolments are not VCE cohort counts; tertiary applications are not admissions. Read `/about` for complete definitions and caveats.
 
 Rankings defaults to All years, using Python-generated unweighted means of available annual observations. The mean of annual school medians is not a pooled student median. All-years map points use the latest recorded coordinates for each exact source identity and display the location date. See the [interaction revision](docs/design/interaction-revision.md).
 
@@ -95,8 +95,8 @@ Some notes;
 You'll also need school profile & school location data from ACARA:
 
 - https://acara.edu.au/contact-us/acara-data-access
-- https://dataandreporting.blob.core.windows.net/anrdataportal/Data-Access-Program/School%20Profile%202008-2024.xlsx
-- https://acara.edu.au/docs/default-source/default-document-library/school-location-2008-2022.xlsx?sfvrsn=fc4e4c07_0
+- https://dataandreporting.blob.core.windows.net/anrdataportal/Data-Access-Program/School%20Profile%202008-2026.xlsx
+- https://dataandreporting.blob.core.windows.net/anrdataportal/Data-Access-Program/School%20Location%202026.xlsx (plus earlier annual `School Location 2024.xlsx`, `School Location 2025.xlsx` and `school-location-2008-2023.xlsx` files)
 
 ### Building an Analytical Dataset
 

@@ -37,10 +37,17 @@ describe("published data contract", (): void => {
     expect(rows.filter((r): boolean => r.year === 2025)).toHaveLength(607);
     expect(rows.filter((r): boolean => r.year === 2026)).toHaveLength(614);
     expect(
-      rows
-        .filter((r): boolean => r.year >= 2025)
-        .every((r): boolean => r.profileYear === null),
-    ).toBe(true);
+      rows.filter((r): boolean => r.year === 2025 && r.profileYear === 2025),
+    ).toHaveLength(576);
+    expect(
+      rows.filter((r): boolean => r.year === 2026 && r.profileYear === 2026),
+    ).toHaveLength(580);
+    expect(
+      rows.filter((r): boolean => r.year === 2025 && r.locationYear === 2025),
+    ).toHaveLength(582);
+    expect(
+      rows.filter((r): boolean => r.year === 2026 && r.locationYear === 2026),
+    ).toHaveLength(584);
     expect(new Set(rows.map((r): string => `${r.id}-${r.year}`)).size).toBe(
       7640,
     );
@@ -150,13 +157,21 @@ describe("URL and data queries", (): void => {
     );
     expect(
       filterRows(
-        rows,
+        [
+          {
+            ...base,
+            year: 2027,
+            profileYear: null,
+            sector: "Unknown",
+            enrolments: null,
+          },
+        ],
         readFilters(
-          { year: "2025", sector: "Catholic", minimum: "99999" },
-          [2025],
+          { year: "2027", sector: "Catholic", minimum: "99999" },
+          [2027],
         ),
       ),
-    ).toHaveLength(607);
+    ).toHaveLength(1);
   });
   it("uses competition ranking with alphabetical ties and includes the cutoff", (): void => {
     const scores = [40, 39, 38, 38, 37, 37, 36, null];
