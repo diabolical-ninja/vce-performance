@@ -1,6 +1,10 @@
 import { readFileSync, statSync } from "node:fs";
 import { datasetSchema, type SchoolRow } from "@/lib/contract";
 
+// Annual dataset: 7d browser cache, 1y CDN cache (purged on Vercel deploy), 1d SWR.
+export const DATA_CACHE_CONTROL =
+  "public, max-age=604800, s-maxage=31536000, stale-while-revalidate=86400";
+
 let cached: { version: string; data: ReturnType<typeof datasetSchema.parse> };
 
 // Reuse validated data across requests, refreshing when the export changes.

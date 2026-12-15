@@ -214,9 +214,11 @@ it("defaults the map to dated coverage and explains missing locations", async ()
 it("renders methodology, static data endpoints and cacheable downloadable CSV", async (): Promise<void> => {
   render(<AboutPage />);
   expect(screen.getByText(/7,640 source rows/)).toBeVisible();
+  const expectedCacheControl =
+    "public, max-age=604800, s-maxage=31536000, stale-while-revalidate=86400";
   const response = GET();
   expect(response.headers.get("Content-Type")).toContain("text/csv");
-  expect(response.headers.get("Cache-Control")).toContain("public");
+  expect(response.headers.get("Cache-Control")).toBe(expectedCacheControl);
   expect((await response.text()).split("\n")).toHaveLength(7642);
   expect(yearsStaticParams()).toHaveLength(14);
   expect(schoolsStaticParams()).toHaveLength(779);
@@ -226,13 +228,13 @@ it("renders methodology, static data endpoints and cacheable downloadable CSV", 
       params: Promise.resolve({ year: "all" }),
     },
   );
-  expect(yearRes.headers.get("Cache-Control")).toContain("public");
+  expect(yearRes.headers.get("Cache-Control")).toBe(expectedCacheControl);
   expect((await yearRes.json()) as unknown[]).toHaveLength(779);
   const schoolRes = await schoolsGET(
     new Request(`http://localhost/data/schools/${school.id}`),
     { params: Promise.resolve({ id: school.id }) },
   );
-  expect(schoolRes.headers.get("Cache-Control")).toContain("public");
+  expect(schoolRes.headers.get("Cache-Control")).toBe(expectedCacheControl);
   expect(((await schoolRes.json()) as unknown[]).length).toBeGreaterThan(0);
 });
 

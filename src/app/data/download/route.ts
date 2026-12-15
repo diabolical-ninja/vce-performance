@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { DATA_CACHE_CONTROL } from "@/lib/data";
 
 export const dynamic = "force-static";
 
@@ -9,8 +10,7 @@ export function GET(): Response {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": 'attachment; filename="vce-school-results.csv"',
-        "Cache-Control":
-          "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+        "Cache-Control": DATA_CACHE_CONTROL,
       },
     },
   );

@@ -1,4 +1,4 @@
-import { getRows, yearRows } from "@/lib/data";
+import { DATA_CACHE_CONTROL, getRows, yearRows } from "@/lib/data";
 import { yearsOf } from "@/lib/schools";
 
 export const dynamic = "force-static";
@@ -20,8 +20,7 @@ export async function GET(
   const { year } = await params;
   return Response.json(yearRows(year), {
     headers: {
-      "Cache-Control":
-        "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+      "Cache-Control": DATA_CACHE_CONTROL,
     },
   });
 }
