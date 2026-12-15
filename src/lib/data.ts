@@ -1,8 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
 import { datasetSchema, type SchoolRow } from "@/lib/contract";
-import { ALL_YEARS, readFilters, type FilterOptions } from "@/lib/query";
-import { yearsOf } from "@/lib/schools";
-import type { Params, FilterState } from "@/types/data";
 
 let cached: { version: string; data: ReturnType<typeof datasetSchema.parse> };
 
@@ -21,16 +18,9 @@ export function getDataset(): ReturnType<typeof datasetSchema.parse> {
 export function getRows(): SchoolRow[] {
   return getDataset().rows;
 }
-export async function pageData(
-  params: Promise<Params>,
-  options: FilterOptions = {},
-): Promise<{ rows: SchoolRow[]; years: number[]; state: FilterState }> {
-  const rows = getRows(),
-    years = yearsOf(rows);
-  const state = readFilters(await params, years, options);
-  return {
-    rows: state.year === ALL_YEARS ? getDataset().allYears : rows,
-    years,
-    state,
-  };
+export function yearRows(year: string): SchoolRow[] {
+  const dataset = getDataset();
+  if (year === "all") return dataset.allYears;
+  const numeric = Number(year);
+  return dataset.rows.filter((row): boolean => row.year === numeric);
 }
