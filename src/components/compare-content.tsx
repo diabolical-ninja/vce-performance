@@ -13,11 +13,13 @@ export function CompareContent({
   schools,
   years,
   state,
+  loading = false,
 }: {
   rows: SchoolRow[];
   schools: Selection[];
   years: number[];
   state: FilterState;
+  loading?: boolean;
 }): ReactElement {
   const selected = state.selected.flatMap((id): Selection[] =>
     schools.filter((school): boolean => school.id === id),
@@ -45,12 +47,18 @@ export function CompareContent({
       {selected.length ? (
         <>
           <Filters state={state} years={years} context mode="compare" />
-          <ComparisonChart
-            schools={selected}
-            rows={history}
-            years={[...years].reverse()}
-            measure={state.measure}
-          />
+          {loading ? (
+            <p role="status" className="notice">
+              Loading school results…
+            </p>
+          ) : (
+            <ComparisonChart
+              schools={selected}
+              rows={history}
+              years={[...years].reverse()}
+              measure={state.measure}
+            />
+          )}
         </>
       ) : (
         <div className="notice">

@@ -4,7 +4,7 @@ import type { FilterState, Params, Measure } from "@/types/data";
 export const MAX_SELECTION = 12;
 export const ALL_YEARS = 0;
 export const DEFAULT_ENROLMENTS = 50;
-export interface FilterOptions {
+interface FilterOptions {
   allYears?: boolean;
   minimum?: number;
 }
@@ -21,6 +21,11 @@ export function scalar(
   fallback = "",
 ): string {
   return typeof value === "string" ? value : fallback;
+}
+export function fromSearchParams(params: URLSearchParams): Params {
+  const result: Params = {};
+  for (const [key, value] of params.entries()) result[key] = value;
+  return result;
 }
 export function readFilters(
   params: Params,

@@ -380,6 +380,7 @@ test("all years, methodology, downloads, 404s and fixed light mobile layout work
   await page.getByText("Study scores 40+ (%)", { exact: true }).click();
   await expect(page.getByText(/denominator is study scores/)).toBeVisible();
   const download = await request.get("/data/download");
+  expect(download.headers()["cache-control"]).toContain("public");
   expect(await download.text()).toBe(
     readFileSync("vce_school_results_analysis_dataset.csv", "utf8"),
   );
@@ -388,4 +389,44 @@ test("all years, methodology, downloads, 404s and fixed light mobile layout work
     "School or page not found",
   );
   expect(errors).toEqual([]);
+});
+test("shared filtered URLs land directly on the matching filtered views", async ({
+  page,
+}): Promise<void> => {
+  await page.goto("/?year=2025&measure=high&sector=Government&top=10");
+  await expect(page.getByLabel("Results year")).toHaveValue("2025");
+  await expect(page.getByLabel("Rank by")).toHaveValue("high");
+  await expect(page.getByRole("table")).toHaveAccessibleName(
+    "Study scores 40+ (%) rankings · 2025",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Top 10 school source records" }),
+  ).toBeVisible();
+
+  await page.goto(`/schools/${academy.id}?year=2024&measure=high`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    academy.name,
+  );
+  await expect(page.getByLabel("Results year")).toHaveValue("2024");
+  await expect(page.getByLabel("Measure")).toHaveValue("high");
+  await expect(page.getByText(/^ACARA school profile/)).toContainText("2024");
+
+  await page.goto(`/compare?schools=${academy.id}&measure=high&scale=full`);
+  await expect(
+    page.getByRole("button", { name: `Remove ${academy.name}` }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Measure", exact: true }),
+  ).toHaveValue("high");
+  await expect(page.getByLabel("Show full scale")).toBeChecked();
+  await expect(page.getByRole("table").first()).toHaveAccessibleName(
+    "Annual Study scores 40+ (%)",
+  );
+
+  await page.route("**/*.tile.openstreetmap.org/**", (route): Promise<void> =>
+    route.abort(),
+  );
+  await page.goto("/map?year=2025&sector=Government");
+  await expect(page.getByLabel("Results year")).toHaveValue("2025");
+  await expect(page.getByText(/same-year map locations/)).toBeVisible();
 });

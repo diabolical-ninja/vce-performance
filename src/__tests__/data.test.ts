@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDataset, getRows, pageData } from "@/lib/data";
+import { getDataset, getRows, yearRows } from "@/lib/data";
 import { datasetSchema, type SchoolRow } from "@/lib/contract";
 import { formatValue, measureKeys } from "@/lib/measures";
 import { ALL_YEARS, readFilters, scalar, hrefWith } from "@/lib/query";
@@ -52,9 +52,7 @@ describe("published data contract", (): void => {
       7640,
     );
     expect(getDataset().sourceSha256).toHaveLength(64);
-    expect((await pageData(Promise.resolve({ year: "2024" }))).state.year).toBe(
-      2024,
-    );
+    expect(yearRows("2024").every((r): boolean => r.year === 2024)).toBe(true);
     measureKeys.forEach((key): void =>
       expect(rows.some((r): boolean => r[key] !== null)).toBe(true),
     );
@@ -268,14 +266,15 @@ describe("visualization math", (): void => {
     expect(cn("p-2", false, "p-4")).toBe("p-4");
   });
 });
-it("loads Python all-year summaries with per-measure coverage and ignores All on single-year screens", async (): Promise<void> => {
-  const data = await pageData(Promise.resolve({ year: "all" }), {
+it("loads Python all-year summaries with per-measure coverage and ignores All on single-year screens", (): void => {
+  const allRows = yearRows("all");
+  const state = readFilters({ year: "all" }, yearsOf(getRows()), {
     allYears: true,
     minimum: 50,
   });
-  expect(data.rows).toHaveLength(779);
-  expect(data.state).toMatchObject({ year: ALL_YEARS, minimum: 50 });
-  const aggregate = data.rows.find((row): boolean => row.id === base.id)!;
+  expect(allRows).toHaveLength(779);
+  expect(state).toMatchObject({ year: ALL_YEARS, minimum: 50 });
+  const aggregate = allRows.find((row): boolean => row.id === base.id)!;
   expect(aggregate.aggregation?.counts.median).toBe(13);
   expect(mapLabel(aggregate, "median")).toContain(
     "Mean over 13 available years",
