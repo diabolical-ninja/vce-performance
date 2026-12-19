@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { TrendChart } from "@/components/trend-chart";
 import { AnnualTable } from "@/components/annual-table";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,13 @@ export function ComparisonChart({
   const params = useSearchParams(),
     path = usePathname();
   const table = params.get("view") !== "chart",
-    full = params.get("scale") === "full";
+    scaleFull = params.get("scale") === "full";
+  const [full, setFull] = useState(scaleFull);
+  const [prevScaleFull, setPrevScaleFull] = useState(scaleFull);
+  if (scaleFull !== prevScaleFull) {
+    setPrevScaleFull(scaleFull);
+    setFull(scaleFull);
+  }
   function update(key: string, value: string): void {
     // Next integrates native History with useSearchParams. Presentation-only
     // changes are immediate and do not race a server navigation for a measure.
@@ -61,7 +67,11 @@ export function ComparisonChart({
               className="size-4 min-h-4 accent-primary"
               type="checkbox"
               checked={full}
-              onChange={(): void => update("scale", full ? "focused" : "full")}
+              onChange={(): void => {
+                const next = !full;
+                setFull(next);
+                update("scale", next ? "full" : "focused");
+              }}
             />
             Show full scale
           </label>
