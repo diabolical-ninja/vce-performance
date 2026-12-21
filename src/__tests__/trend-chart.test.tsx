@@ -11,7 +11,7 @@ it("fits the entire period to the container, thinning labels without dropping ob
     disconnect: vi.fn(),
   };
   vi.mocked(ResizeObserver).mockImplementationOnce(
-    (callback): ResizeObserver => {
+    function (callback): ResizeObserver {
       resize = callback;
       return observer;
     },

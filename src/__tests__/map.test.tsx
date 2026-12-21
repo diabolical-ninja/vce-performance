@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, type Mock, vi } from "vitest";
 import { MapCanvas } from "@/components/map-canvas";
 import { MapExplorer } from "@/components/map-explorer";
 import { MapList } from "@/components/map-list";
@@ -18,9 +18,9 @@ const mocks = vi.hoisted(
     tileEvents: Record<string, () => void>;
     markers: (() => void)[];
     fail: boolean;
-    remove: ReturnType<typeof vi.fn>;
+    remove: Mock<() => void>;
     resize: () => void;
-    disconnect: ReturnType<typeof vi.fn>;
+    disconnect: Mock<() => void>;
     bounds: { north: number; south: number; east: number; west: number };
   } => ({
     events: {},
